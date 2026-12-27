@@ -409,7 +409,6 @@
         retryBtn.classList.add('hidden');
         hintText.textContent = `已同步 ${reviewers.length} 位評審名單`;
       } else {
-        // 若試算表 D2:D 尚未填寫，退回手動輸入避免現場卡住
         isReviewerDropdownMode = false;
         selectWrap.classList.add('hidden');
         fallbackWrap.classList.remove('hidden');
