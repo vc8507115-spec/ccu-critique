@@ -8,14 +8,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  
+
   <style>
     body {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       -webkit-tap-highlight-color: transparent;
       background-color: #07090c;
       color: #e6edf3;
-      background-image: 
+      background-image:
         linear-gradient(rgba(202, 107, 45, 0.04) 1px, transparent 1px),
         linear-gradient(90deg, rgba(202, 107, 45, 0.04) 1px, transparent 1px),
         radial-gradient(ellipse at 50% -10%, rgba(245, 158, 11, 0.15) 0%, transparent 60%),
@@ -72,7 +72,7 @@
 
   <!-- ==================== 1. 封面登入頁 (Cover Screen) ==================== -->
   <div id="coverScreen" class="w-full max-w-md mx-auto flex flex-col items-center justify-center min-h-[92vh] py-6">
-    
+
     <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-950/40 border border-amber-600/30 text-amber-300 text-xs tracking-widest font-times font-semibold uppercase mb-6 shadow-inner">
       <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
       CCU ARCHITECTURE · DIGITAL EVALUATION
@@ -90,8 +90,8 @@
     </div>
 
     <div class="w-full glass-card rounded-2xl p-6 sm:p-7 space-y-4">
-      
-      <!-- 年級選擇 (切換時自動更新題本連結) -->
+
+      <!-- 年級選擇 -->
       <div>
         <label class="block text-xs font-semibold text-amber-300/90 tracking-wider mb-2 font-serif-tc flex items-center justify-between">
           <span>評圖年級 (ACADEMIC YEAR)</span>
@@ -114,19 +114,19 @@
       <!-- 階段資訊 -->
       <div class="flex items-center justify-between px-4 py-3 bg-[#0a0e14]/60 border border-slate-800 rounded-xl">
         <span class="text-xs text-slate-400 font-serif-tc">當前評圖階段</span>
-        <span id="coverStageText" class="text-sm font-bold text-amber-300 font-serif-tc">期中評圖</span>
+        <span id="coverStageText" class="text-sm font-bold text-amber-300 font-serif-tc">同步中...</span>
       </div>
 
-      <!-- ★ 動態題本查閱按鈕 (依選取年級自動指向對應網址) -->
-      <a id="coverBriefBtn" href="./1151文化建築_建築設計三題本.pdf" target="_blank" rel="noopener noreferrer" onclick="return handleBriefClick(event)"
-         class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-[#0a0e14]/80 border border-amber-600/40 text-amber-300 hover:border-amber-400 hover:bg-amber-950/30 transition-all duration-200 cursor-pointer shadow-sm group">
+      <!-- 動態題本查閱按鈕 (完全由 System_Control 派發) -->
+      <a id="coverBriefBtn" href="#" target="_blank" rel="noopener noreferrer" onclick="return handleBriefClick(event)"
+         class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-[#0a0e14]/80 border border-amber-600/40 text-amber-300 hover:border-amber-400 hover:bg-amber-950/30 transition-all duration-200 cursor-pointer shadow-sm group opacity-60">
         <div class="flex items-center gap-2.5">
           <svg class="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
           </svg>
           <div class="text-left">
             <span class="text-xs font-bold font-serif-tc tracking-wider block" id="coverBriefTitle">查閱本期設計題本與任務說明</span>
-            <span class="text-[9px] text-slate-400 font-times tracking-widest uppercase" id="coverBriefSubtext">Project Brief & Guidelines</span>
+            <span class="text-[9px] text-slate-400 font-times tracking-widest uppercase" id="coverBriefSubtext">Syncing Brief Link...</span>
           </div>
         </div>
         <svg class="w-4 h-4 text-amber-500/80 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -140,7 +140,7 @@
           <span>評審席位 / 姓名 (REVIEWER)</span>
           <span class="text-[10px] text-amber-500/70 font-times uppercase">Required</span>
         </label>
-        <input type="text" id="reviewerInput" placeholder="請輸入您的姓名或代號 (如：李老師)" 
+        <input type="text" id="reviewerInput" placeholder="請輸入您的姓名或代號 (如：李老師)"
           class="w-full bg-[#121721] border border-amber-600/40 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 transition">
       </div>
 
@@ -160,15 +160,15 @@
 
 
   <!-- ==================== 2. 主評分頁 (Critique Screen) ==================== -->
-  <div id="critiqueScreen" class="w-full max-w-md mx-auto hidden flex flex-col gap-4 pb-24">
-    
+  <div id="critiqueScreen" class="w-full max-w-md mx-auto hidden flex flex-col gap-4 pb-28">
+
     <header class="w-full glass-card rounded-xl px-4 py-2.5 flex items-center justify-between sticky top-2 z-40">
       <div class="flex items-center gap-2.5">
         <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></div>
         <div class="flex items-center gap-2">
           <span id="topGradeBadge" class="text-xs font-black tracking-wider text-amber-300 font-serif-tc">G2_大二</span>
           <span class="text-slate-600 text-xs">|</span>
-          <span id="topStageBadge" class="text-xs text-slate-300 font-serif-tc">期中評圖</span>
+          <span id="topStageBadge" class="text-xs text-slate-300 font-serif-tc">期末評圖</span>
         </div>
       </div>
       <div>
@@ -300,8 +300,16 @@
         <label class="text-xs font-semibold text-slate-300 font-serif-tc">評審意見與總評（選填）</label>
         <span class="text-[10px] text-slate-500 font-times uppercase">Feedback</span>
       </div>
-      <textarea id="feedbackComment" rows="3" placeholder="輸入評語、論述盲點或模型打樣建議..." 
+      <textarea id="feedbackComment" rows="3" placeholder="輸入評語、論述盲點或模型打樣建議..."
         class="w-full bg-[#121721] border border-slate-700/80 rounded-xl p-3 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-400 transition"></textarea>
+    </div>
+
+    <!-- 清除本機暫存紀錄 (低調置於底部，避免誤觸) -->
+    <div class="flex justify-center pt-1 pb-2">
+      <button type="button" onclick="handleResetLocalCache()"
+        class="px-4 py-2 rounded-xl border border-slate-800 bg-[#0b0f15]/70 text-[11px] text-slate-400 hover:text-amber-300 hover:border-amber-600/40 transition font-serif-tc cursor-pointer">
+        清除本機暫存紀錄（全部重設為待評）
+      </button>
     </div>
 
     <!-- 底部常駐儲存按鈕 -->
@@ -321,50 +329,46 @@
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxVKmk3v0HRJJOPkvwYMKbFyIPumffiyO-j56v3RicEqNYBilGpwPXd37yFk7hJFeEQ/exec";
 
     let currentGrade = "G2_大二";
+    let currentStage = "期末評圖";
     let reviewerName = "";
     let sessionData = null;
     let currentIndex = 0;
     let reviewMemory = {};
-    let briefLinksMap = {
-      // 內建預設備援
-      "G3_大三": "./1151文化建築_建築設計三題本.pdf"
-    };
+    let briefLinksMap = {};
 
     window.addEventListener('DOMContentLoaded', () => {
       const savedReviewer = localStorage.getItem('ccu_reviewer_name');
       if (savedReviewer) {
         document.getElementById('reviewerInput').value = savedReviewer;
       }
-      // 頁面載入時先同步一次試算表的題本對照表與階段
       fetchInitialConfig();
     });
 
-    // 取得全域題本配置
     async function fetchInitialConfig() {
       try {
-        const res = await fetch(`${GAS_API_URL}?action=getInitialConfig`);
+        const res = await fetch(`${GAS_API_URL}?action=getInitialConfig&_t=${Date.now()}`);
         const json = await res.json();
         if (json.status === 'success' && json.data) {
           if (json.data.stage) {
-            document.getElementById('coverStageText').textContent = json.data.stage;
+            currentStage = String(json.data.stage).trim();
+            document.getElementById('coverStageText').textContent = currentStage;
           }
           if (json.data.briefLinks) {
             briefLinksMap = { ...briefLinksMap, ...json.data.briefLinks };
-            updateCoverBriefLink();
           }
         }
       } catch (e) {
-        console.warn('題本配置讀取提示：使用預設備援連結');
+        document.getElementById('coverStageText').textContent = '連線確認中';
+      } finally {
+        updateCoverBriefLink();
       }
     }
 
-    // 當年級下拉選單變更時
     function handleCoverGradeChange() {
       currentGrade = document.getElementById('coverGradeSelect').value;
       updateCoverBriefLink();
     }
 
-    // 動態更新題本按鈕的 href
     function updateCoverBriefLink() {
       const selectedGrade = document.getElementById('coverGradeSelect').value;
       const targetUrl = briefLinksMap[selectedGrade] || '';
@@ -382,7 +386,6 @@
       }
     }
 
-    // 點擊題本按鈕時的防呆處理
     function handleBriefClick(event) {
       const selectedGrade = document.getElementById('coverGradeSelect').value;
       const targetUrl = briefLinksMap[selectedGrade];
@@ -394,15 +397,28 @@
       return true;
     }
 
+    // ★ 將「評圖階段」納入本地儲存鍵，切換期中/期末時自動與舊紀錄隔離
     function getStorageKey() {
-      return `ccu_memory_${currentGrade}_${reviewerName}`;
+      const safeStage = (currentStage || 'default').trim();
+      return `ccu_memory_${safeStage}_${currentGrade}_${reviewerName}`;
     }
 
     function persistToLocalStorage() {
+      const key = getStorageKey();
       try {
-        localStorage.setItem(getStorageKey(), JSON.stringify(reviewMemory));
+        localStorage.setItem(key, JSON.stringify(reviewMemory));
       } catch (e) {
-        console.warn('本地快取空間不足');
+        // 若照片佔滿手機儲存空間，優先保留分數與評語紀錄
+        try {
+          const lightweight = {};
+          Object.keys(reviewMemory).forEach(k => {
+            const { photo, ...rest } = reviewMemory[k];
+            lightweight[k] = rest;
+          });
+          localStorage.setItem(key, JSON.stringify(lightweight));
+        } catch (e2) {
+          console.warn('本地快取空間不足');
+        }
       }
     }
 
@@ -413,6 +429,23 @@
       } catch (e) {
         reviewMemory = {};
       }
+    }
+
+    // ★ 手動清除本機暫存紀錄 (僅清空本機畫面與已評標記，不更動試算表)
+    function handleResetLocalCache() {
+      const confirmed = confirm(
+        `確定要清除您在【${currentGrade} · ${currentStage}】的本機暫存紀錄嗎？\n\n此操作僅清空這台裝置的分數畫面與「已評」標記，不會刪除 Google 試算表中已經送出的成績。`
+      );
+      if (!confirmed) return;
+
+      try {
+        localStorage.removeItem(getStorageKey());
+      } catch (e) {}
+
+      reviewMemory = {};
+      updateQuickJumpSelect();
+      loadStudent(currentIndex);
+      showToast('已清除本機暫存，全部重設為「待評」');
     }
 
     async function handleEnterSystem() {
@@ -427,23 +460,30 @@
       localStorage.setItem('ccu_reviewer_name', reviewerName);
       currentGrade = document.getElementById('coverGradeSelect').value;
 
-      restoreFromLocalStorage();
-
       const btn = document.getElementById('btnEnterSystem');
       const statusMsg = document.getElementById('coverStatusMsg');
       btn.disabled = true;
       btn.innerHTML = `<span>載入【${currentGrade}】名冊中...</span>`;
-      statusMsg.textContent = '連線試算表同步名冊與評分規準...';
+      statusMsg.textContent = '連線試算表同步階段、名冊與評分規準...';
 
       try {
-        const response = await fetch(`${GAS_API_URL}?action=getSessionData&grade=${encodeURIComponent(currentGrade)}`);
+        const response = await fetch(
+          `${GAS_API_URL}?action=getSessionData&grade=${encodeURIComponent(currentGrade)}&_t=${Date.now()}`
+        );
         const result = await response.json();
 
         if (result.status === 'success') {
           sessionData = result.data;
+          currentStage = String(sessionData.stage || '期中評圖').trim();
+          document.getElementById('coverStageText').textContent = currentStage;
+
           if (sessionData.briefLinks) {
             briefLinksMap = { ...briefLinksMap, ...sessionData.briefLinks };
           }
+
+          // 確認取得最新階段後，才讀取該階段專屬的本機快取
+          restoreFromLocalStorage();
+
           statusMsg.textContent = '';
           startCritiqueSession();
         } else {
@@ -464,7 +504,7 @@
       document.getElementById('critiqueScreen').classList.remove('hidden');
 
       document.getElementById('topGradeBadge').textContent = sessionData.currentGrade;
-      document.getElementById('topStageBadge').textContent = sessionData.stage;
+      document.getElementById('topStageBadge').textContent = currentStage;
       document.getElementById('topReviewerText').textContent = reviewerName;
 
       const isGroup = sessionData.isGroupMode;
@@ -494,7 +534,8 @@
         const opt = document.createElement('option');
         opt.value = idx;
         const mem = reviewMemory[stu.id];
-        if (mem && mem.totalScore !== undefined) {
+        const isSaved = mem && (mem.saved === true || (mem.saved === undefined && mem.totalScore !== undefined));
+        if (isSaved) {
           opt.textContent = `✓ ${stu.id} ${stu.name} (已評)`;
         } else {
           opt.textContent = `${stu.id} ${stu.name} (待評)`;
@@ -517,8 +558,8 @@
             <p class="text-[11px] text-amber-500/90 font-times tracking-wider mt-0.5">權重 ${crit.weight}%</p>
           </div>
           <div class="flex items-center gap-2">
-            <input type="number" min="0" max="100" id="crit_input_${cIdx}" value="0" 
-              oninput="handleScoreChange()" 
+            <input type="number" min="0" max="100" id="crit_input_${cIdx}" value="0"
+              oninput="handleScoreChange()"
               class="w-16 bg-[#161c26] border border-amber-600/40 rounded-lg py-1.5 text-center text-amber-300 font-bold font-times text-lg focus:outline-none focus:border-amber-400">
             <span class="text-xs text-slate-500 font-times">PTS</span>
           </div>
@@ -541,7 +582,8 @@
       if (reviewMemory[stu.id]) {
         const mem = reviewMemory[stu.id];
         sessionData.criteria.forEach((_, cIdx) => {
-          document.getElementById(`crit_input_${cIdx}`).value = mem.scores[cIdx] || 0;
+          const val = (mem.scores && mem.scores[cIdx] !== undefined) ? mem.scores[cIdx] : 0;
+          document.getElementById(`crit_input_${cIdx}`).value = val;
         });
         document.getElementById('feedbackComment').value = mem.comment || '';
         if (mem.photo) showPhotoPreview(mem.photo);
@@ -584,7 +626,9 @@
           const photoBase64 = e.target.result;
           showPhotoPreview(photoBase64);
           const stu = sessionData.students[currentIndex];
-          if (!reviewMemory[stu.id]) reviewMemory[stu.id] = { scores: [], comment: '', totalScore: 0 };
+          if (!reviewMemory[stu.id]) {
+            reviewMemory[stu.id] = { scores: [], comment: '', saved: false };
+          }
           reviewMemory[stu.id].photo = photoBase64;
           persistToLocalStorage();
           showToast('📸 照片已附加');
@@ -624,7 +668,13 @@
       const totalScore = calculateTotal();
       const existingPhoto = reviewMemory[currentStudent.id]?.photo || null;
 
-      reviewMemory[currentStudent.id] = { scores, comment, totalScore, photo: existingPhoto };
+      reviewMemory[currentStudent.id] = {
+        scores,
+        comment,
+        totalScore,
+        saved: true,
+        photo: existingPhoto
+      };
       persistToLocalStorage();
 
       updateQuickJumpSelect();
@@ -646,6 +696,7 @@
         action: 'submitScore',
         records: [{
           grade: sessionData.currentGrade,
+          stage: currentStage,
           reviewer: reviewerName,
           group: currentStudent.group || '',
           studentId: currentStudent.id,
