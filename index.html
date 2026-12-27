@@ -99,11 +99,11 @@
         </label>
         <div class="relative">
           <select id="coverGradeSelect" onchange="handleCoverGradeChange()" class="w-full bg-[#121721] border border-amber-600/40 rounded-xl px-4 py-3 text-base text-amber-200 font-bold focus:outline-none focus:border-amber-400 transition cursor-pointer appearance-none">
-            <option value="G1_大一">G1_大一 (建築設計一)</option>
-            <option value="G2_大二" selected>G2_大二 (建築設計二)</option>
-            <option value="G3_大三">G3_大三 (建築設計三)</option>
-            <option value="G4_大四">G4_大四 (建築設計四)</option>
-            <option value="G5_大五">G5_大五 (畢業設計)</option>
+            <option value="G1_大一" class="bg-[#121721] text-amber-100">G1_大一 (建築設計一)</option>
+            <option value="G2_大二" class="bg-[#121721] text-amber-100">G2_大二 (建築設計二)</option>
+            <option value="G3_大三" class="bg-[#121721] text-amber-100">G3_大三 (建築設計三)</option>
+            <option value="G4_大四" class="bg-[#121721] text-amber-100">G4_大四 (建築設計四)</option>
+            <option value="G5_大五" class="bg-[#121721] text-amber-100">G5_大五 (畢業設計)</option>
           </select>
           <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-amber-400 font-bold text-xs">
             ▼
@@ -117,7 +117,7 @@
         <span id="coverStageText" class="text-sm font-bold text-amber-300 font-serif-tc">同步中...</span>
       </div>
 
-      <!-- 動態題本查閱按鈕 (完全由 System_Control 派發) -->
+      <!-- 動態題本查閱按鈕 (由 System_Control!A7:B 派發) -->
       <a id="coverBriefBtn" href="#" target="_blank" rel="noopener noreferrer" onclick="return handleBriefClick(event)"
          class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-[#0a0e14]/80 border border-amber-600/40 text-amber-300 hover:border-amber-400 hover:bg-amber-950/30 transition-all duration-200 cursor-pointer shadow-sm group opacity-60">
         <div class="flex items-center gap-2.5">
@@ -134,14 +134,35 @@
         </svg>
       </a>
 
-      <!-- 評審席位輸入 -->
+      <!-- 評審姓名下拉選單 (由 System_Control!D2:D 派發，異常或空白時自動退回手動輸入) -->
       <div>
         <label class="block text-xs font-semibold text-amber-300/90 tracking-wider mb-2 font-serif-tc flex items-center justify-between">
           <span>評審席位 / 姓名 (REVIEWER)</span>
           <span class="text-[10px] text-amber-500/70 font-times uppercase">Required</span>
         </label>
-        <input type="text" id="reviewerInput" placeholder="請輸入您的姓名或代號 (如：李老師)"
-          class="w-full bg-[#121721] border border-amber-600/40 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 transition">
+
+        <!-- 下拉選單模式 -->
+        <div id="reviewerSelectWrap" class="relative">
+          <select id="reviewerSelect" disabled class="w-full bg-[#121721] border border-amber-600/40 rounded-xl px-4 py-3 text-base text-amber-200 font-bold focus:outline-none focus:border-amber-400 transition cursor-pointer appearance-none disabled:opacity-60">
+            <option value="" class="bg-[#121721] text-slate-400">同步評審名單中...</option>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-amber-400 font-bold text-xs">
+            ▼
+          </div>
+        </div>
+
+        <!-- 備援手動輸入模式 (僅於名單未設定或連線失敗時顯現) -->
+        <div id="reviewerFallbackWrap" class="hidden">
+          <input type="text" id="reviewerFallbackInput" placeholder="請輸入您的中文全名 (勿加職稱)"
+            class="w-full bg-[#121721] border border-amber-600/40 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 transition">
+        </div>
+
+        <div class="flex items-center justify-between mt-1.5 min-h-[16px]">
+          <p id="reviewerHintText" class="text-[10px] text-slate-400 font-serif-tc"></p>
+          <button type="button" id="btnRetryReviewers" onclick="fetchInitialConfig(true)" class="hidden text-[10px] text-amber-400 hover:text-amber-300 underline font-serif-tc cursor-pointer">
+            重試載入名單
+          </button>
+        </div>
       </div>
 
       <!-- 進入按鈕 -->
@@ -166,7 +187,7 @@
       <div class="flex items-center gap-2.5">
         <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></div>
         <div class="flex items-center gap-2">
-          <span id="topGradeBadge" class="text-xs font-black tracking-wider text-amber-300 font-serif-tc">G2_大二</span>
+          <span id="topGradeBadge" class="text-xs font-black tracking-wider text-amber-300 font-serif-tc">G1_大一</span>
           <span class="text-slate-600 text-xs">|</span>
           <span id="topStageBadge" class="text-xs text-slate-300 font-serif-tc">期末評圖</span>
         </div>
@@ -328,27 +349,98 @@
   <script>
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxVKmk3v0HRJJOPkvwYMKbFyIPumffiyO-j56v3RicEqNYBilGpwPXd37yFk7hJFeEQ/exec";
 
-    let currentGrade = "G2_大二";
+    let currentGrade = "G1_大一";
     let currentStage = "期末評圖";
     let reviewerName = "";
+    let userChangedGrade = false;
+    let isReviewerDropdownMode = true;
     let sessionData = null;
     let currentIndex = 0;
     let reviewMemory = {};
     let briefLinksMap = {};
 
     window.addEventListener('DOMContentLoaded', () => {
-      const savedReviewer = localStorage.getItem('ccu_reviewer_name');
-      if (savedReviewer) {
-        document.getElementById('reviewerInput').value = savedReviewer;
-      }
-      fetchInitialConfig();
+      fetchInitialConfig(false);
     });
 
-    async function fetchInitialConfig() {
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function populateReviewerDropdown(reviewers) {
+      const selectWrap = document.getElementById('reviewerSelectWrap');
+      const select = document.getElementById('reviewerSelect');
+      const fallbackWrap = document.getElementById('reviewerFallbackWrap');
+      const fallbackInput = document.getElementById('reviewerFallbackInput');
+      const hintText = document.getElementById('reviewerHintText');
+      const retryBtn = document.getElementById('btnRetryReviewers');
+      const savedReviewer = (localStorage.getItem('ccu_reviewer_name') || '').trim();
+
+      if (Array.isArray(reviewers) && reviewers.length > 0) {
+        isReviewerDropdownMode = true;
+        select.innerHTML = '';
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = '請選擇您的姓名';
+        placeholder.className = 'bg-[#121721] text-slate-400';
+        select.appendChild(placeholder);
+
+        reviewers.forEach(name => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          opt.className = 'bg-[#121721] text-amber-100';
+          select.appendChild(opt);
+        });
+
+        select.disabled = false;
+        if (savedReviewer && reviewers.includes(savedReviewer)) {
+          select.value = savedReviewer;
+        }
+
+        selectWrap.classList.remove('hidden');
+        fallbackWrap.classList.add('hidden');
+        retryBtn.classList.add('hidden');
+        hintText.textContent = `已同步 ${reviewers.length} 位評審名單`;
+      } else {
+        // 若試算表 D2:D 尚未填寫，退回手動輸入避免現場卡住
+        isReviewerDropdownMode = false;
+        selectWrap.classList.add('hidden');
+        fallbackWrap.classList.remove('hidden');
+        retryBtn.classList.remove('hidden');
+        if (savedReviewer && !fallbackInput.value) {
+          fallbackInput.value = savedReviewer;
+        }
+        hintText.textContent = 'System_Control D 欄尚無名單，暫改手動輸入';
+      }
+    }
+
+    async function fetchInitialConfig(isRetry) {
+      const hintText = document.getElementById('reviewerHintText');
+      const retryBtn = document.getElementById('btnRetryReviewers');
+      if (isRetry) {
+        hintText.textContent = '重新同步名單中...';
+        retryBtn.classList.add('hidden');
+      }
+
       try {
         const res = await fetch(`${GAS_API_URL}?action=getInitialConfig&_t=${Date.now()}`);
         const json = await res.json();
         if (json.status === 'success' && json.data) {
+          if (json.data.defaultGrade && !userChangedGrade) {
+            const gradeSelect = document.getElementById('coverGradeSelect');
+            const hasOption = Array.from(gradeSelect.options).some(o => o.value === json.data.defaultGrade);
+            if (hasOption) {
+              gradeSelect.value = json.data.defaultGrade;
+              currentGrade = json.data.defaultGrade;
+            }
+          }
           if (json.data.stage) {
             currentStage = String(json.data.stage).trim();
             document.getElementById('coverStageText').textContent = currentStage;
@@ -356,15 +448,29 @@
           if (json.data.briefLinks) {
             briefLinksMap = { ...briefLinksMap, ...json.data.briefLinks };
           }
+          populateReviewerDropdown(json.data.reviewers || []);
+        } else {
+          throw new Error('設定回傳異常');
         }
       } catch (e) {
         document.getElementById('coverStageText').textContent = '連線確認中';
+        isReviewerDropdownMode = false;
+        document.getElementById('reviewerSelectWrap').classList.add('hidden');
+        document.getElementById('reviewerFallbackWrap').classList.remove('hidden');
+        retryBtn.classList.remove('hidden');
+        const savedReviewer = (localStorage.getItem('ccu_reviewer_name') || '').trim();
+        const fallbackInput = document.getElementById('reviewerFallbackInput');
+        if (savedReviewer && !fallbackInput.value) {
+          fallbackInput.value = savedReviewer;
+        }
+        hintText.textContent = '名單同步逾時，可手動輸入或重試';
       } finally {
         updateCoverBriefLink();
       }
     }
 
     function handleCoverGradeChange() {
+      userChangedGrade = true;
       currentGrade = document.getElementById('coverGradeSelect').value;
       updateCoverBriefLink();
     }
@@ -397,7 +503,6 @@
       return true;
     }
 
-    // ★ 將「評圖階段」納入本地儲存鍵，切換期中/期末時自動與舊紀錄隔離
     function getStorageKey() {
       const safeStage = (currentStage || 'default').trim();
       return `ccu_memory_${safeStage}_${currentGrade}_${reviewerName}`;
@@ -408,7 +513,6 @@
       try {
         localStorage.setItem(key, JSON.stringify(reviewMemory));
       } catch (e) {
-        // 若照片佔滿手機儲存空間，優先保留分數與評語紀錄
         try {
           const lightweight = {};
           Object.keys(reviewMemory).forEach(k => {
@@ -431,7 +535,6 @@
       }
     }
 
-    // ★ 手動清除本機暫存紀錄 (僅清空本機畫面與已評標記，不更動試算表)
     function handleResetLocalCache() {
       const confirmed = confirm(
         `確定要清除您在【${currentGrade} · ${currentStage}】的本機暫存紀錄嗎？\n\n此操作僅清空這台裝置的分數畫面與「已評」標記，不會刪除 Google 試算表中已經送出的成績。`
@@ -448,15 +551,27 @@
       showToast('已清除本機暫存，全部重設為「待評」');
     }
 
+    function getSelectedReviewer() {
+      if (isReviewerDropdownMode) {
+        return document.getElementById('reviewerSelect').value.trim();
+      }
+      return document.getElementById('reviewerFallbackInput').value.trim();
+    }
+
     async function handleEnterSystem() {
-      const reviewerInput = document.getElementById('reviewerInput').value.trim();
-      if (!reviewerInput) {
-        showToast('請先輸入評審姓名或代號！');
-        document.getElementById('reviewerInput').focus();
+      const chosenReviewer = getSelectedReviewer();
+      if (!chosenReviewer) {
+        if (isReviewerDropdownMode) {
+          showToast('請先從下拉選單選擇您的姓名！');
+          document.getElementById('reviewerSelect').focus();
+        } else {
+          showToast('請先輸入您的評審姓名！');
+          document.getElementById('reviewerFallbackInput').focus();
+        }
         return;
       }
 
-      reviewerName = reviewerInput;
+      reviewerName = chosenReviewer;
       localStorage.setItem('ccu_reviewer_name', reviewerName);
       currentGrade = document.getElementById('coverGradeSelect').value;
 
@@ -481,7 +596,6 @@
             briefLinksMap = { ...briefLinksMap, ...sessionData.briefLinks };
           }
 
-          // 確認取得最新階段後，才讀取該階段專屬的本機快取
           restoreFromLocalStorage();
 
           statusMsg.textContent = '';
@@ -533,6 +647,7 @@
       sessionData.students.forEach((stu, idx) => {
         const opt = document.createElement('option');
         opt.value = idx;
+        opt.className = 'bg-[#121721] text-amber-100';
         const mem = reviewMemory[stu.id];
         const isSaved = mem && (mem.saved === true || (mem.saved === undefined && mem.totalScore !== undefined));
         if (isSaved) {
@@ -554,7 +669,7 @@
         row.className = 'flex items-center justify-between p-3.5 rounded-xl bg-[#0e131b] border border-slate-800/90 shadow-sm';
         row.innerHTML = `
           <div class="flex-1 pr-3">
-            <p class="text-sm font-semibold text-slate-100 font-serif-tc tracking-wide">${crit.name}</p>
+            <p class="text-sm font-semibold text-slate-100 font-serif-tc tracking-wide">${escapeHtml(crit.name)}</p>
             <p class="text-[11px] text-amber-500/90 font-times tracking-wider mt-0.5">權重 ${crit.weight}%</p>
           </div>
           <div class="flex items-center gap-2">
